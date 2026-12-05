@@ -12,17 +12,14 @@
 
 #include <vglx/vglx.hpp>
 
-inline constexpr auto kWindowWidth {1024};
-inline constexpr auto kWindowHeight {768};
+inline constexpr auto kWindowWidth {1280};
+inline constexpr auto kWindowHeight {800};
 inline constexpr auto kSampleCount {4};
-inline constexpr auto kLods {5u};
-inline constexpr auto kMinPinnedLod {4u};
-inline constexpr auto kVirtualSize = vglx::Vector2 {8192.0f, 8192.0f};
-inline constexpr auto kAtlasSize = vglx::Vector2 {4096.f, 4096.f};
+inline constexpr auto kOrbitTarget = vglx::Vector3 {-128.0f, 94.0f, 39.0f};
 inline constexpr auto kPageSize = vglx::Vector2 {512.0f, 512.0f};
 inline constexpr auto kPagePadding = vglx::Vector2 {4.0f, 4.0f};
 inline constexpr auto kSlotSize = kPageSize + kPagePadding;
-inline constexpr auto kAtlasSlots = kAtlasSize / kPageSize;
+inline constexpr auto kAtlasSlots = vglx::Vector2 {6.0f, 6.0f};
 
 struct PageSlot {
     int x;

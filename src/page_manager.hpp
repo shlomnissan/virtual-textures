@@ -8,6 +8,7 @@
 #pragma once
 
 #include <expected>
+#include <array>
 #include <future>
 #include <memory>
 #include <set>
@@ -20,32 +21,38 @@
 #include "page_tables.hpp"
 #include "page_cache.hpp"
 
+// One slot and one residency bit cover all three material layers.
+using MaterialAtlases = std::array<std::shared_ptr<vglx::DynamicTexture2D>, 3>;
+using PageImages = std::array<std::shared_ptr<vglx::Image>, 3>;
+
 struct ProcessingRequest {
     PageRequest request;
     PageSlot slot;
-    std::future<std::expected<std::shared_ptr<vglx::Image>, std::string>> future;
+    std::future<std::expected<PageImages, std::string>> future;
 };
 
 class PageManager {
 public:
-    PageManager();
+    PageManager(int grid_size, bool checker);
 
     auto IngestFeedback(const std::span<const uint32_t> feedback) -> void;
 
     auto RequestPage(const PageRequest& request) -> void;
 
-    auto FlushProcessingRequests() -> void;
+    auto FlushProcessingRequests() -> std::expected<void, std::string>;
 
-    auto GetAtlasTexture() -> std::shared_ptr<vglx::DynamicTexture2D>;
+    auto Atlases() const -> const MaterialAtlases& { return atlases_; }
 
     auto GetPageTablesTexture() -> std::shared_ptr<vglx::DynamicTexture2D>;
 
 private:
-    PageCache page_cache_ {};
+    unsigned pinned_lod_;
+    bool checker_;
+    PageCache page_cache_;
 
-    PageTables page_tables_ {};
+    PageTables page_tables_;
 
-    std::shared_ptr<vglx::DynamicTexture2D> tex_atlas_ {nullptr};
+    MaterialAtlases atlases_;
 
     std::vector<ProcessingRequest> processing_requests_ {};
 

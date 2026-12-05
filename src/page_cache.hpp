@@ -16,7 +16,7 @@
 
 class PageCache {
 public:
-    PageCache();
+    explicit PageCache(unsigned pinned_lod);
 
     auto Commit(const PageRequest& request, const PageSlot& slot) -> void;
 
@@ -27,6 +27,8 @@ public:
     [[nodiscard]] auto Acquire(const PageRequest& request) -> ResidencyDecision;
 
 private:
+    unsigned pinned_lod_;
+
     std::vector<PageSlot> free_slots_ {};
 
     std::list<PageRequest> lru_list_ {};

@@ -6,6 +6,8 @@
 */
 
 #include "overlay.hpp"
+#include <atlas_frag.h>
+#include <feedback_vert.h>
 
 namespace {
 
@@ -13,8 +15,7 @@ constexpr auto kPreviewSize = 128.0f;
 constexpr auto kBorderSize = 4.0f;
 constexpr auto kMargin = 10.0f;
 
-auto create_quad(float size, const vglx::UnlitMaterial::Parameters& params, int render_order) {
-    auto material = vglx::UnlitMaterial::Create(params);
+auto create_quad(float size, std::shared_ptr<vglx::Material> material, int render_order) {
     material->depth_test = false;
 
     auto quad = vglx::Mesh::Create(
@@ -41,6 +42,14 @@ auto create_quad(float size, const vglx::UnlitMaterial::Parameters& params, int 
 }
 
 Overlay::Overlay(std::shared_ptr<vglx::DynamicTexture2D> tex_atlas) {
-    Add(create_quad(kPreviewSize + kBorderSize * 2.0f, {.color = 0x000000u}, 0));
-    Add(create_quad(kPreviewSize, {.texture_map = tex_atlas}, 1));
+    preview_ = vglx::ShaderMaterial::Create({
+        _SHADER_feedback_vert, _SHADER_atlas_frag, {{"u_RoughnessOnly", false}}, {{"u_Atlas", tex_atlas}}
+    });
+    Add(create_quad(kPreviewSize + kBorderSize * 2.0f, vglx::UnlitMaterial::Create({.color = 0x000000u}), 0));
+    Add(create_quad(kPreviewSize, preview_, 1));
+}
+
+auto Overlay::Select(std::shared_ptr<vglx::DynamicTexture2D> atlas, bool roughness) -> void {
+    preview_->SetTexture("u_Atlas", std::move(atlas));
+    preview_->SetUniform("u_RoughnessOnly", roughness);
 }

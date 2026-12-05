@@ -8,7 +8,7 @@ in vec2 v_TexCoord;
 uniform vec2 u_VirtualSize;
 uniform vec2 u_PageGrid;
 uniform vec2 u_MinMaxMipLevel;
-uniform float u_BufferScreenRatio;
+uniform vec2 u_BufferScreenRatio;
 
 const uint VALID_BIT = 1u << 31;
 const uint MIP_MASK  = 0x1Fu;
@@ -22,17 +22,15 @@ uint PackPageData(in uint mip, in uint page_x, in uint page_y) {
 }
 
 float ComputeMipLevel(in vec2 effective_size, in vec2 uv) {
-    vec2 dx = dFdx(uv) * effective_size;
-    vec2 dy = dFdy(uv) * effective_size;
+    vec2 dx = dFdx(uv) * effective_size * u_BufferScreenRatio.x;
+    vec2 dy = dFdy(uv) * effective_size * u_BufferScreenRatio.y;
     float texel_footprint = max(dot(dx, dx), dot(dy, dy));
     return 0.5 * log2(max(texel_footprint, 1e-8));
 }
 
 void main() {
-    vec2 effective_size = u_VirtualSize * u_BufferScreenRatio;
-
     uint mip_level = uint(clamp(
-        ComputeMipLevel(effective_size, v_TexCoord),
+        ComputeMipLevel(u_VirtualSize, v_TexCoord),
         u_MinMaxMipLevel.x,
         u_MinMaxMipLevel.y
     ));

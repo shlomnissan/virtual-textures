@@ -17,7 +17,7 @@
 
 class PageTables {
 public:
-    PageTables();
+    explicit PageTables(int grid_size);
 
     auto Write(const PageRequest& request, uint32_t entry) -> void;
 
@@ -27,6 +27,7 @@ public:
 
 private:
     friend class PageManager;
+    int grid_size_;
 
     std::shared_ptr<vglx::DynamicTexture2D> tex_tables_ {nullptr};
 

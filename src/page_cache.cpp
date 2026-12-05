@@ -9,7 +9,7 @@
 
 #include <cassert>
 
-PageCache::PageCache() {
+PageCache::PageCache(unsigned pinned_lod) : pinned_lod_(pinned_lod) {
     free_slots_.reserve(capacity_);
     for (auto y = 0; y < static_cast<int>(kAtlasSlots.y); ++y) {
         for (auto x = 0; x < static_cast<int>(kAtlasSlots.x); ++x) {
@@ -34,7 +34,7 @@ auto PageCache::Cancel(const PageSlot& slot) -> void {
 }
 
 auto PageCache::Touch(const PageRequest& request) -> void {
-    if (request.lod >= kMinPinnedLod) return; // no-op for pinned lods
+    if (request.lod >= pinned_lod_) return;
     if (auto it = lru_map_.find(request); it != lru_map_.end()) {
         lru_list_.splice(lru_list_.begin(), lru_list_, it->second);
     }
@@ -54,7 +54,7 @@ auto PageCache::Acquire(const PageRequest& request) -> ResidencyDecision {
     auto it = lru_list_.rbegin();
 
     while (it != lru_list_.rend()) {
-        if (it->lod < kMinPinnedLod) {
+        if (it->lod < pinned_lod_) {
             break;
         }
         ++it;
