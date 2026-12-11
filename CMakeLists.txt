@@ -11,7 +11,7 @@ include(FetchContent)
 FetchContent_Declare(
     vglx
     GIT_REPOSITORY https://github.com/shlomnissan/vglx.git
-    GIT_TAG v0.4.0
+    GIT_TAG v0.5.0
     GIT_SHALLOW TRUE
 )
 set(VGLX_BUILD_IMGUI ON)
